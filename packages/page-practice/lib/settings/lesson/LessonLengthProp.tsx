@@ -41,7 +41,7 @@ export function LessonLengthProp(): ReactNode {
             size={16}
             min={min}
             max={max}
-            step={1}
+            step={wordsPerLessonProp.step}
             value={settings.get(wordsPerLessonProp)}
             onChange={(value) => {
               updateSettings(settings.set(wordsPerLessonProp, value));

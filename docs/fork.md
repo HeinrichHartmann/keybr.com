@@ -132,7 +132,7 @@ instead of copying it, so a change there applies to the static app too.
   merge conflict, keep upstream's version and re-apply the frame composition.
 
 - Words per lesson: `packages/keybr-lesson/lib/words-per-lesson.ts` (new,
-  setting `lesson.wordsPerLesson`, default 20, 1–100) and
+  setting `lesson.wordsPerLesson`, default 20, 5–50 in steps of 5) and
   `lib/text/fragment-words.test.ts` (new). Edited: `lib/index.ts` (one export),
   `lib/text/fragment.ts` (the lesson length counts words instead of upstream's
   `lesson.length` characters), the expected texts in `lib/customtext.test.ts`,

@@ -11,6 +11,7 @@
     "@keybr/intl": "*",
     "@keybr/keyboard": "*",
     "@keybr/lesson": "*",
+    "@keybr/lesson-ui": "*",
     "@keybr/page-help": "*",
     "@keybr/page-layouts": "*",
     "@keybr/page-practice": "*",

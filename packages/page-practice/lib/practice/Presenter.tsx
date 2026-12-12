@@ -1,6 +1,11 @@
 import { type KeyId } from "@keybr/keyboard";
-import { BooksLesson, GuidedLesson, type ReadingPosition } from "@keybr/lesson";
-import { names } from "@keybr/lesson-ui";
+import {
+  BooksLesson,
+  GuidedLesson,
+  lessonProps,
+  type ReadingPosition,
+} from "@keybr/lesson";
+import { LessonReview, names } from "@keybr/lesson-ui";
 import { ScreenFrame } from "@keybr/pages-shared";
 import { Preferences } from "@keybr/settings";
 import { type LineList, type TextDisplaySettings } from "@keybr/textinput";
@@ -384,14 +389,19 @@ function PracticeLayout({
       toolbar={controls}
       includesAppearanceTool={true}
       bottomBar={
-        !hasStatistics(view) ? (
-          frame.status
-        ) : (
-          <>
-            {frame.status}
-            <Indicators state={state} />
-          </>
-        )
+        <>
+          {frame.status}
+          {hasStatistics(view) && (
+            <div className={studio.metrics}>
+              <Indicators state={state} />
+            </div>
+          )}
+          <LessonReview
+            layout={state.lesson.keyboard.layout.id}
+            mode={state.settings.get(lessonProps.type).id}
+            persistent={hasStatistics(view)}
+          />
+        </>
       }
     >
       <div className={studio.stage}>

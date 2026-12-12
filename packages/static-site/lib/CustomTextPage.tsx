@@ -1,5 +1,6 @@
 import { KeyboardProvider, useKeyboard } from "@keybr/keyboard";
 import { lessonProps, LessonType } from "@keybr/lesson";
+import { LessonReview } from "@keybr/lesson-ui";
 import { ScreenFrame } from "@keybr/pages-shared";
 import { SettingsContext, useSettings } from "@keybr/settings";
 import {
@@ -13,6 +14,7 @@ import {
 } from "react";
 import { useIntl } from "react-intl";
 import { useNavigate } from "react-router";
+import { ChapterJump } from "./ChapterJump.tsx";
 import { buildPassages, cleanText, titleOf } from "./custom-text.ts";
 import {
   addToHistory,
@@ -55,6 +57,7 @@ function Content({
   const [source, setSource] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [index, setIndex] = useState(0);
+  const [restart, setRestart] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const [history, setHistory] = useState(() => readHistory(safeLocalStorage()));
   const input = useRef<HTMLTextAreaElement>(null);
@@ -81,7 +84,7 @@ function Content({
     return () => {
       clearInterval(timer);
     };
-  }, [source, index]);
+  }, [source, index, restart]);
 
   const options = useMemo(
     () => ({
@@ -92,6 +95,21 @@ function Content({
   const passages = useMemo(
     () => (source != null ? buildPassages(source, options) : []),
     [source, options],
+  );
+  const chapters = useMemo(
+    () =>
+      passages.flatMap(({ chapter, text }, paragraphIndex) =>
+        passages[paragraphIndex - 1]?.chapter === chapter
+          ? []
+          : [
+              {
+                id: String(chapter + 1),
+                title: `${chapter + 1}. ${titleOf(text)}`,
+                paragraphIndex,
+              },
+            ],
+      ),
+    [passages],
   );
 
   const onPracticed = useCallback(() => {
@@ -139,9 +157,15 @@ function Content({
     const back = () => {
       setSource(null);
     };
-    const chapters = passages.at(-1)?.chapter ?? 0;
     const titleActions = (
       <>
+        <ChapterJump
+          chapters={chapters}
+          onChapter={(start) => {
+            if (index === start) setRestart((n) => n + 1);
+            setIndex(start);
+          }}
+        />
         <button type="button" onClick={back}>
           {strings.pasteAnother}
         </button>
@@ -153,7 +177,9 @@ function Content({
           <span role="status">
             {strings.passage} {Math.min(index, passages.length - 1) + 1}/
             {passages.length}
-            {chapters > 0 ? ` · ${passage.chapter + 1}/${chapters + 1}` : ""}
+            {chapters.length > 1
+              ? ` · ${passage.chapter + 1}/${chapters.length}`
+              : ""}
           </span>
         )}
         {notice != null && <span role="alert">{notice}</span>}
@@ -168,6 +194,10 @@ function Content({
           bottomBar={status}
         >
           <p role="status">{strings.textDone}</p>
+          <LessonReview
+            mode={LessonType.CUSTOM.id}
+            layout={keyboard.layout.id}
+          />
           <div>
             <button
               type="button"
@@ -200,18 +230,16 @@ function Content({
       >
         <div ref={trainer}>
           <Practice
-            key={index}
+            key={`${index}:${restart}`}
             readingParagraph={passage.text}
             readingPosition={{
               chapter: passage.chapter + 1,
-              chapters: chapters + 1,
+              chapters: chapters.length,
               unit: "paragraph",
-              number:
-                index -
-                passages.findIndex((p) => p.chapter === passage.chapter) +
-                1,
-              total: passages.filter((p) => p.chapter === passage.chapter)
-                .length,
+              number: index - chapters[passage.chapter].paragraphIndex + 1,
+              total:
+                (chapters[passage.chapter + 1]?.paragraphIndex ??
+                  passages.length) - chapters[passage.chapter].paragraphIndex,
             }}
             onPracticed={onPracticed}
             previousPassage={index > 0 ? () => setIndex(index - 1) : null}

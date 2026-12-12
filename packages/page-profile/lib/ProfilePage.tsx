@@ -1,3 +1,5 @@
+import { useKeyboard } from "@keybr/keyboard";
+import { LessonReview } from "@keybr/lesson-ui";
 import { type NamedUser, ScreenFrame, usePageData } from "@keybr/pages-shared";
 import {
   DailyStatsMap,
@@ -39,6 +41,7 @@ export function ProfilePage() {
 
 function Content({ keyStatsMap }: { keyStatsMap: KeyStatsMap }) {
   const { publicUser } = usePageData();
+  const { layout } = useKeyboard();
   const { results } = keyStatsMap;
   const stats = makeSummaryStats(results);
   const dailyStatsMap = new DailyStatsMap(results);
@@ -46,6 +49,11 @@ function Content({ keyStatsMap }: { keyStatsMap: KeyStatsMap }) {
   return (
     <>
       <DataScript stats={stats} dailyStatsMap={dailyStatsMap} />
+      <LessonReview
+        layout={layout.id}
+        detailed={true}
+        fallback={results.at(-1)}
+      />
 
       <AllTimeSummary stats={stats} />
 

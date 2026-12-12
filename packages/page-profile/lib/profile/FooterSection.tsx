@@ -1,4 +1,4 @@
-import { useResults } from "@keybr/result";
+import { useRecentPractice, useResults } from "@keybr/result";
 import { Button, Field, FieldList, Icon } from "@keybr/widget";
 import { mdiDeleteForever, mdiDownload } from "@mdi/js";
 import { useIntl } from "react-intl";
@@ -52,6 +52,7 @@ export function FooterSection() {
 function useCommands() {
   const { formatMessage } = useIntl();
   const { results, clearResults } = useResults();
+  const recent = useRecentPractice();
   return {
     handleDownloadData: () => {
       const json = JSON.stringify(results);
@@ -67,6 +68,7 @@ function useCommands() {
       });
       if (window.confirm(message)) {
         clearResults();
+        recent?.clear();
       }
     },
   };

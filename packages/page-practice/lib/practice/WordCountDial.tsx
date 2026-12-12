@@ -22,13 +22,7 @@ export function WordCountDial() {
   const value = settings.get(wordsPerLessonProp);
   const german = locale.startsWith("de");
   const label = german ? "Wörter pro Lektion" : "Words per lesson";
-  const unit = german
-    ? value === 1
-      ? "Wort"
-      : "Wörter"
-    : value === 1
-      ? "word"
-      : "words";
+  const unit = german ? "Wörter" : "words";
   const commit = (count: number) => {
     if (count === value) return;
     updateSettings(settings.set(wordsPerLessonProp, count));
@@ -72,9 +66,9 @@ function WordCountSlider({
       <input
         type="range"
         aria-label={label}
-        min={10}
+        min={wordsPerLessonProp.min}
         max={wordsPerLessonProp.max}
-        step={10}
+        step={wordsPerLessonProp.step}
         value={drag ?? value}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);

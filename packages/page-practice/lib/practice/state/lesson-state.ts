@@ -7,13 +7,16 @@ import {
 } from "@keybr/lesson";
 import {
   type KeyStatsMap,
+  type PracticeSample,
   Result,
   type StreakList,
   type SummaryStats,
 } from "@keybr/result";
 import { type Settings } from "@keybr/settings";
 import {
-  type Feedback,
+  countErrors,
+  Feedback,
+  HardMode,
   type InputMatching,
   type LineList,
   makeStats,
@@ -46,6 +49,10 @@ export class LessonState {
   suffix!: readonly CodePoint[]; // Mutable.
   depressedKeys: readonly KeyId[] = []; // Mutable.
   #matching?: InputMatching;
+  #wordRetries = 0;
+  #lessonRetries = 0;
+  #started = false;
+  #mixedRules = false;
   readonly #progress: Progress;
 
   constructor(
@@ -83,12 +90,25 @@ export class LessonState {
   }
 
   onInput(event: IInputEvent): Feedback {
+    this.#started = true;
     const feedback = this.textInput.onInput(event);
+    if (feedback === Feedback.Retry) {
+      if (this.#matching?.hardMode === HardMode.Word) this.#wordRetries++;
+      else this.#lessonRetries++;
+    }
     this.#afterInput();
     return feedback;
   }
 
   setMatching(matching: InputMatching) {
+    if (
+      this.#started &&
+      this.#matching &&
+      (matching.hardMode !== this.#matching.hardMode ||
+        matching.lowerCase !== this.#matching.lowerCase ||
+        matching.skipPunctuation !== this.#matching.skipPunctuation)
+    )
+      this.#mixedRules = true;
     this.#matching = matching;
     if (this.textInput.completed) return;
     this.textInput.setMatching(matching);
@@ -104,6 +124,8 @@ export class LessonState {
   }
 
   #reset(fragment: StyledText) {
+    this.#wordRetries = this.#lessonRetries = 0;
+    this.#started = this.#mixedRules = false;
     this.textInput = new TextInput(fragment, this.textInputSettings);
     if (this.#matching) this.textInput.setMatching(this.#matching);
     this.lines = this.textInput.lines;
@@ -117,5 +139,29 @@ export class LessonState {
       timeStamp,
       makeStats(this.textInput.steps),
     );
+  }
+
+  review(result: Result): PracticeSample | null {
+    const { steps } = this.textInput;
+    if (!steps.length) return null;
+    const matching = this.#matching;
+    return {
+      timeStamp: result.timeStamp,
+      layout: result.layout.id,
+      mode: this.settings.get(lessonProps.type).id,
+      rules: this.#mixedRules
+        ? null
+        : JSON.stringify([
+            this.lesson.model.language.id,
+            matching?.hardMode ?? HardMode.Off,
+            Boolean(matching?.skipPunctuation),
+            Boolean(matching?.lowerCase),
+            this.textInputSettings,
+          ]),
+      accuracy: 1 - countErrors(steps) / steps.length,
+      speed: result.time > 0 ? (steps.length * 60000) / result.time : null,
+      wordRetries: this.#wordRetries,
+      lessonRetries: this.#lessonRetries,
+    };
   }
 }

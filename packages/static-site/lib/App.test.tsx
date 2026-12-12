@@ -130,6 +130,7 @@ test("Custom Text starts practice on paste and remembers the text", async () => 
   await waitFor(() => isNotNull(r.queryByText("custom-practice-page")));
   equal(readHistory(localStorage).length, 1);
   equal(readHistory(localStorage)[0].title, "“Hello” world");
+  isNull(r.queryByRole("combobox", { name: "Jump to chapter…" }));
 
   const titleRow = within(
     r.getByRole("heading", { name: "“Hello” world" }).parentElement!
@@ -141,6 +142,21 @@ test("Custom Text starts practice on paste and remembers the text", async () => 
   isNotNull(r.queryByRole("button", { name: "Remove" }));
   await userEvent.click(r.getByRole("button", { name: "Remove" }));
   equal(readHistory(localStorage).length, 0);
+});
+
+test("custom text jumps to the first passage of each chapter", async () => {
+  window.location.hash = "#/custom";
+  const r = render(<App pages={pages} initial={() => "en"} />);
+  await r.findByRole("textbox", { name: "Paste your text here" });
+  await userEvent.paste(
+    "First\n\nsecond paragraph\n\n\nNext chapter\n\nlast paragraph",
+  );
+  await userEvent.click(r.getByRole("button", { name: "Start typing" }));
+  const jump = () => r.getByRole("combobox", { name: "Jump to chapter…" });
+  await userEvent.selectOptions(jump(), "2. Next chapter");
+  isNotNull(r.queryByText("Passage 3/4 · 2/2"));
+  await userEvent.selectOptions(jump(), "1. First");
+  isNotNull(r.queryByText("Passage 1/4 · 1/2"));
 });
 
 test("sidebar modes, book selection and language-specific resume", async () => {

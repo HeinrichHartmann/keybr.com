@@ -1,12 +1,17 @@
 import { test } from "node:test";
 import { FakeHttpResponse, useAdapter } from "@fastr/fetch";
 import { FakeIntlProvider } from "@keybr/intl";
-import { lessonProps, LessonType } from "@keybr/lesson";
+import { lessonProps, LessonType, wordsPerLessonProp } from "@keybr/lesson";
 import { names } from "@keybr/lesson-ui";
 import { FakePhoneticModel } from "@keybr/phonetic-model";
 import { PhoneticModelLoader } from "@keybr/phonetic-model-loader";
-import { FakeResultContext, ResultFaker } from "@keybr/result";
+import {
+  FakeResultContext,
+  RecentPracticeProvider,
+  ResultFaker,
+} from "@keybr/result";
 import { FakeSettingsContext, Settings } from "@keybr/settings";
+import { HardMode, hardModeProp } from "@keybr/textinput";
 import { PortalContainer } from "@keybr/widget";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -15,6 +20,49 @@ import { PracticeFrameContext } from "./frame.ts";
 import { PracticeScreen } from "./PracticeScreen.tsx";
 
 const faker = new ResultFaker();
+
+test("completion shows retries and comparable progress without losing the next passage", async () => {
+  PhoneticModelLoader.loader = FakePhoneticModel.loader;
+  const r = render(
+    <FakeIntlProvider>
+      <FakeSettingsContext
+        initialSettings={new Settings()
+          .set(lessonProps.type, LessonType.CUSTOM)
+          .set(lessonProps.customText.content, "abc")
+          .set(wordsPerLessonProp, 5)
+          .set(hardModeProp, HardMode.Word)}
+      >
+        <FakeResultContext initialResults={[]}>
+          <RecentPracticeProvider userId="review-test">
+            <PracticeScreen />
+          </RecentPracticeProvider>
+        </FakeResultContext>
+      </FakeSettingsContext>
+    </FakeIntlProvider>,
+  );
+  await r.findByRole("button", { name: /^Retry word on error/ });
+  const input = r.container.querySelector("textarea")!;
+  await userEvent.type(input, "axabc abc abc abc abc");
+  includes(r.getByRole("status").textContent!, "1 word retry");
+  includes(r.getByRole("status").textContent!, "95.2%");
+  const statistics = r.getByRole("button", { name: "Statistics" });
+  await userEvent.click(statistics);
+  includes(r.getByRole("status").textContent!, "1 word retry");
+  equal(r.queryByText("View progress"), null);
+  equal(r.queryByRole("region", { name: "Last lesson" }), null);
+  await userEvent.click(statistics);
+  await userEvent.click(r.getByText("View progress"));
+  isNotNull(r.getByRole("table"));
+  equal(r.queryByRole("list", { name: "Accuracy" }), null);
+  await userEvent.type(input, "a");
+  equal(r.queryByText("View progress"), null);
+  await userEvent.keyboard("bc abc abc abc abc");
+  await userEvent.click(r.getByText("View progress"));
+  isNotNull(r.getByText("Previous average (1)"));
+  await userEvent.click(r.getByRole("button", { name: "Speed" }));
+  isNotNull(r.getByRole("list", { name: "Speed" }));
+  r.unmount();
+});
 
 test("hard mode cycles in place and flashes the retry target on every error", async (t) => {
   const animate = t.mock.method(HTMLElement.prototype, "animate");
@@ -140,14 +188,14 @@ test("render", async () => {
     name: "Words per lesson",
   }) as HTMLInputElement;
   slider.stepDown();
-  equal(slider.valueAsNumber, 10);
+  equal(slider.valueAsNumber, 15);
   fireEvent.change(slider, {
-    target: { value: "30" },
+    target: { value: "25" },
   });
   await waitFor(() =>
-    equal(r.container.textContent?.match(/abcdefghij/g)?.length, 30),
+    equal(r.container.textContent?.match(/abcdefghij/g)?.length, 25),
   );
-  isNotNull(r.queryByRole("button", { name: /30 words: Words per lesson/ }));
+  isNotNull(r.queryByRole("button", { name: /25 words: Words per lesson/ }));
 
   r.unmount();
 });

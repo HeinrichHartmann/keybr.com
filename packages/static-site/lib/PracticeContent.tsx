@@ -6,6 +6,7 @@ import { type ComponentType, useMemo } from "react";
 import { useIntl } from "react-intl";
 import { Link, Navigate, useNavigate } from "react-router";
 import { bookmarks } from "./bookmarks.ts";
+import { ChapterJump } from "./ChapterJump.tsx";
 import { collectionPath, findEntry } from "./collections.ts";
 import { openBook, selectBook, selectedBook } from "./library.ts";
 import * as styles from "./PracticeContent.module.less";
@@ -110,31 +111,7 @@ function readingFrame(
       </nav>
     ),
     titleActions: chapters.length > 1 && (
-      <select
-        className={styles.chapter}
-        aria-label={strings.chapter}
-        value=""
-        onKeyDown={(event) => {
-          if (event.key === "Enter") event.stopPropagation();
-        }}
-        onChange={(event) => {
-          const chapter = chapters.find(
-            ({ id }) => id === event.currentTarget.value,
-          );
-          if (chapter != null) {
-            onChapter(chapter.paragraphIndex);
-          }
-        }}
-      >
-        <option value="" disabled={true}>
-          {strings.chapter}
-        </option>
-        {chapters.map(({ id, title }) => (
-          <option key={id} value={id}>
-            {title}
-          </option>
-        ))}
-      </select>
+      <ChapterJump chapters={chapters} onChapter={onChapter} />
     ),
   };
 }

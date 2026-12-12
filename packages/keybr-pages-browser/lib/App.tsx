@@ -6,6 +6,7 @@ import {
   Pages,
   Root,
 } from "@keybr/pages-shared";
+import { PracticeHistory } from "@keybr/result-loader";
 import { SettingsLoader } from "@keybr/settings-loader";
 import { querySelector } from "@keybr/widget";
 import { lazy, Suspense } from "react";
@@ -39,7 +40,9 @@ export function App() {
         <IntlLoader>
           <SettingsLoader>
             <ThemeProvider>
-              <PageRoutes />
+              <PracticeHistory>
+                <PageRoutes />
+              </PracticeHistory>
             </ThemeProvider>
           </SettingsLoader>
         </IntlLoader>

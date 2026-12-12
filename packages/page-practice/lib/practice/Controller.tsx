@@ -1,6 +1,6 @@
 import { filterText, type KeyId, useKeyboard } from "@keybr/keyboard";
 import { BooksLesson, practiceMatching } from "@keybr/lesson";
-import { type Result } from "@keybr/result";
+import { type Result, useRecentPractice } from "@keybr/result";
 import { useSettings } from "@keybr/settings";
 import {
   hardModeProp,
@@ -94,6 +94,9 @@ function useLessonState(
   const { settings } = useSettings();
   const { skipPunctuation, acceptLowercase } = practiceMatching(settings);
   const hardMode = settings.get(hardModeProp);
+  const recent = useRecentPractice();
+  const recentRef = useRef(recent);
+  recentRef.current = recent;
   const trailing = useRef<readonly number[]>([]);
   const playSounds = useSoundPlayer();
   const player = useRef(playSounds);
@@ -119,6 +122,8 @@ function useLessonState(
           lesson.currentPassage?.isLast === true;
         if (!poemFinished && readingParagraph == null) setKey(key + 1);
         lastLessonRef.current = makeLastLesson(result, textInput.steps);
+        const sample = state.review(result);
+        if (sample) recentRef.current?.record(sample);
         onResultRef.current(result);
       },
       readingParagraph,
@@ -141,10 +146,12 @@ function useLessonState(
       trailing.current = [];
       state.previousLesson();
       state.lastLesson = null;
+      if (recentRef.current?.showLast) recentRef.current.dismiss();
       setLines(state.lines);
       handleLeaveInput();
     };
     const handleSkipLesson = () => {
+      recentRef.current?.dismiss();
       trailing.current = [];
       if (poemFinished) return;
       state.skipLesson();
@@ -181,6 +188,7 @@ function useLessonState(
             if (index >= 0) return;
           }
           state.lastLesson = null;
+          if (recentRef.current?.showLast) recentRef.current.dismiss();
           const feedback = state.onInput(event);
           setLines(state.lines);
           player.current(feedback, event.codePoint);

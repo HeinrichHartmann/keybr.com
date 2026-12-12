@@ -14,10 +14,19 @@
   padding-block: 2rem;
 }
 
-.text {
+.text,
+.metrics {
   inline-size: 100%;
   min-inline-size: 0;
   max-inline-size: 52rem;
+}
+
+.metrics {
+  margin-inline: auto;
+  margin-block-end: 1rem;
+}
+
+.text {
   transform: translateY(var(--passage-offset, 0));
 }
 

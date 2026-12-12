@@ -9,6 +9,7 @@ import {
   Pages,
   Root,
 } from "@keybr/pages-shared";
+import { PracticeHistory } from "@keybr/result-loader";
 import { SettingsLoader } from "@keybr/settings-loader";
 import {
   lazy,
@@ -79,11 +80,13 @@ export function App({
                   <ThemeProvider>
                     <FirstVisitLanguage />
                     <PageDataContext.Provider value={pageData}>
-                      <PageRoutes
-                        pages={pages}
-                        buildInfo={buildInfo}
-                        stablePageData={stablePageData}
-                      />
+                      <PracticeHistory>
+                        <PageRoutes
+                          pages={pages}
+                          buildInfo={buildInfo}
+                          stablePageData={stablePageData}
+                        />
+                      </PracticeHistory>
                     </PageDataContext.Provider>
                   </ThemeProvider>
                 </SettingsLoader>
