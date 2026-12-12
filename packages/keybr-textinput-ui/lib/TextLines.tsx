@@ -8,6 +8,7 @@ import {
   textDisplaySettings,
   verseBreak,
 } from "@keybr/textinput";
+import { useTheme } from "@keybr/themes";
 import { clsx } from "clsx";
 import {
   type ComponentType,
@@ -40,6 +41,8 @@ export const TextLines = memo(function TextLines({
   readonly cursor: boolean;
   readonly focus: boolean;
 }): ReactNode {
+  const { color } = useTheme();
+  const illuminated = color === "gothic" || color === "gothic-light";
   const className = clsx(
     styles.root,
     settings.boldInk && styles.boldInk,
@@ -53,7 +56,7 @@ export const TextLines = memo(function TextLines({
     size === "X2" && styles.size_X2,
     size === "X3" && styles.size_X3,
   );
-  const children = lines.lines.map(({ text, chars, ...props }: Line) =>
+  const children = lines.lines.map(({ text, chars, ...props }: Line, index) =>
     LineTemplate != null ? (
       <LineTemplate key={text} {...props}>
         <TextLine
@@ -61,6 +64,7 @@ export const TextLines = memo(function TextLines({
           settings={settings}
           chars={chars}
           className={className}
+          illuminated={illuminated && index === 0}
           style={settings.font.cssProperties}
         />
       </LineTemplate>
@@ -70,6 +74,7 @@ export const TextLines = memo(function TextLines({
         settings={settings}
         chars={chars}
         className={className}
+        illuminated={illuminated && index === 0}
         style={settings.font.cssProperties}
       />
     ),
@@ -82,11 +87,13 @@ const TextLine = memo(
     settings,
     chars,
     className,
+    illuminated,
     style,
   }: {
     readonly settings: TextDisplaySettings;
     readonly chars: readonly Char[];
     readonly className: string;
+    readonly illuminated: boolean;
     readonly style: CSSProperties;
   }): ReactNode {
     const items: Char[][] = [];
@@ -116,6 +123,15 @@ const TextLine = memo(
       items.push(itemChars);
       itemChars = [];
     }
+    const initialEnd = illuminated
+      ? (items[0]?.findIndex(({ codePoint }) =>
+          /\p{L}/u.test(String.fromCodePoint(codePoint)),
+        ) ?? -1) + 1
+      : 0;
+    if (initialEnd > 0 && initialEnd < items[0].length) {
+      const remainder = items[0].splice(initialEnd);
+      items.splice(1, 0, remainder);
+    }
     return (
       <div
         className={className}
@@ -123,13 +139,19 @@ const TextLine = memo(
         dir={settings.language.direction}
       >
         {items.map((chars, index) => (
-          <TextItem key={index} settings={settings} chars={chars} />
+          <TextItem
+            key={index}
+            settings={settings}
+            chars={chars}
+            initial={initialEnd > 0 && index === 0}
+          />
         ))}
       </div>
     );
   },
   (prevProps, nextProps) =>
     prevProps.settings === nextProps.settings &&
+    prevProps.illuminated === nextProps.illuminated &&
     charArraysAreEqual(prevProps.chars, nextProps.chars) && // deep equality
     prevProps.className === nextProps.className,
 );
@@ -138,18 +160,26 @@ const TextItem = memo(
   function TextItem({
     settings,
     chars,
+    initial,
   }: {
     readonly settings: TextDisplaySettings;
     readonly chars: readonly Char[];
+    readonly initial: boolean;
   }): ReactNode {
     return (
       <>
-        <span style={textItemStyle}>{renderChars(settings, chars)}</span>
+        <span
+          style={textItemStyle}
+          className={initial ? styles.initial : undefined}
+        >
+          {renderChars(settings, chars)}
+        </span>
         {chars.at(-1)?.cls === verseBreak.cls && <br />}
       </>
     );
   },
   (prevProps, nextProps) =>
     prevProps.settings === nextProps.settings &&
+    prevProps.initial === nextProps.initial &&
     charArraysAreEqual(prevProps.chars, nextProps.chars), // deep equality
 );

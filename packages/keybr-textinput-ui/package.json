@@ -13,6 +13,7 @@
     "@keybr/textinput": "*",
     "@keybr/textinput-events": "*",
     "@keybr/textinput-sounds": "*",
+    "@keybr/themes": "*",
     "@keybr/unicode": "*",
     "@keybr/widget": "*"
   },

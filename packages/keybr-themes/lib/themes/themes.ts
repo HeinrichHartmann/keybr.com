@@ -43,6 +43,8 @@ export const COLORS = new ThemeList([
   { id: "typewriter", name: "Typewriter Light" },
   { id: "typewriter-dark", name: "Typewriter Dark" },
   { id: "handwriting", name: "Handwriting" },
+  { id: "gothic-light", name: "Gothic Light" },
+  { id: "gothic", name: "Gothic Dark" },
   { id: "modern-classic-light", name: "Modern Classic Light" },
   { id: "modern-classic", name: "Modern Classic Dark" },
   { id: "music", name: "Music" },

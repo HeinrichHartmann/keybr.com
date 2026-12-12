@@ -92,6 +92,39 @@ html:is(
   background-repeat: repeat;
 }
 
+html[data-color="gothic-light"] {
+  .light-theme-props(#f0eadc; #292119; #294a79; #942e23);
+  --initial-ink: #254880;
+  --initial-gold: #b68b40;
+  --textinput__color: #706b66;
+  color-scheme: light;
+}
+
+html[data-color="gothic"] {
+  .dark-theme-props(#211d19; #f0eadc; #92b3e1; #ee9785);
+  --initial-ink: #e2b85f;
+  --initial-gold: #a5804c;
+  --textinput__color: #aa9983;
+  color-scheme: dark;
+}
+
+html:is([data-color="gothic-light"], [data-color="gothic"]) {
+  --background-image: url(../../assets/bg-typescript-paper.png);
+  --textinput--special__color: var(--textinput__color);
+  --textinput--hit__color: var(--secondary);
+  --textinput-cursor__background-color: var(--accent);
+  --typing-underline-height: max(2px, 0.075em);
+
+  [data-auto-size] {
+    --practice-size-unit: 1.35rem;
+  }
+
+  :is(body, :fullscreen) {
+    background-size: 32rem auto;
+    background-repeat: repeat;
+  }
+}
+
 html[data-color="modern-classic-light"] {
   .light-theme-props(#f5f6f8; #24252b; #41434b; #982f48);
   --textinput__color: #686c76;

@@ -29,6 +29,19 @@
   white-space: break-spaces;
 }
 
+[data-practice-passage]:not([data-focus-band]) .initial {
+  --textinput__color: var(--initial-ink);
+  --textinput--hit__color: var(--initial-ink);
+
+  float: inline-start;
+  margin-inline-end: 0.09em;
+  padding-inline: 0.06em;
+  font-size: 2.65em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: 1px 1px var(--initial-gold);
+}
+
 .nowrap {
   overflow: visible;
   white-space: nowrap;

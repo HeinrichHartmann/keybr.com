@@ -17,6 +17,7 @@ const designs: Record<string, [string, SoundTheme, number?]> = {
   "terminal-8bit": ["VT323", SoundTheme.MECHANICAL2],
   "typewriter": ["Courier Prime", SoundTheme.TYPEWRITER2],
   "handwriting": ["Parisienne", SoundTheme.DEFAULT],
+  "gothic": ["Fondamento", SoundTheme.DEFAULT],
   "modern-classic": ["Merriweather", SoundTheme.MECHANICAL2],
   "music": ["Nunito", SoundTheme.MUSIC],
 };
@@ -35,6 +36,7 @@ const pairedDesigns: ReadonlyMap<string, string> = new Map([
   ["code-dark", "code-light"],
   ["terminal-8bit-light", "terminal-8bit"],
   ["typewriter-dark", "typewriter"],
+  ["gothic-light", "gothic"],
   ["modern-classic-light", "modern-classic"],
 ]);
 export function preset(color: string) {
@@ -46,7 +48,7 @@ export function preset(color: string) {
     .set(textDisplayProps.impression, Impression.Off)
     .set(
       textDisplayProps.whitespaceStyle,
-      ["handwriting", "typewriter", "terminal-8bit"].includes(id)
+      ["handwriting", "gothic", "typewriter", "terminal-8bit"].includes(id)
         ? WhitespaceStyle.Space
         : WhitespaceStyle.Bullet,
     )
@@ -58,6 +60,7 @@ export function preset(color: string) {
         "terminal-8bit",
         "modern-classic",
         "handwriting",
+        "gothic",
       ].includes(id)
         ? CaretMovementStyle.Jumping
         : CaretMovementStyle.Smooth,
