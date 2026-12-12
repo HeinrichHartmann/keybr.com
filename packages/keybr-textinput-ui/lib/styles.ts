@@ -78,7 +78,7 @@ export function getTextStyle(
   },
   special: boolean,
 ): CSSProperties | undefined {
-  switch (attrs) {
+  switch (attrs & ~Attr.Retry) {
     case Attr.Normal:
     case Attr.Cursor: {
       return (

@@ -16,6 +16,68 @@ import { PracticeScreen } from "./PracticeScreen.tsx";
 
 const faker = new ResultFaker();
 
+test("hard mode cycles in place and flashes the retry target on every error", async (t) => {
+  const animate = t.mock.method(HTMLElement.prototype, "animate");
+  const flashes = () =>
+    animate.mock.calls.filter(
+      ({ arguments: [frames, options] }) =>
+        Array.isArray(frames) &&
+        frames[0]?.color === "#dc282d" &&
+        !("backgroundColor" in frames[0]) &&
+        typeof options === "object" &&
+        options.duration === 350 &&
+        options.easing === "ease-out",
+    );
+  PhoneticModelLoader.loader = FakePhoneticModel.loader;
+  const r = render(
+    <FakeIntlProvider>
+      <FakeSettingsContext
+        initialSettings={new Settings()
+          .set(lessonProps.type, LessonType.CUSTOM)
+          .set(lessonProps.customText.content, "abcdefghij")}
+      >
+        <FakeResultContext initialResults={faker.nextResultList(10)}>
+          <PracticeScreen />
+        </FakeResultContext>
+      </FakeSettingsContext>
+    </FakeIntlProvider>,
+  );
+  const button = await r.findByRole("button", { name: /^Hard mode off/ });
+  const input = r.container.querySelector("textarea")!;
+  await userEvent.type(input, "ab");
+  await userEvent.click(button);
+  equal(document.activeElement, input);
+  await userEvent.keyboard("c");
+  isNotNull(r.queryByText("abc", { selector: "span" }));
+  await userEvent.keyboard("x");
+  const word = r.container.querySelector("[data-retry-word]");
+  isNotNull(word);
+  equal(flashes().length, word!.children.length);
+  equal(
+    flashes().every(
+      ({ this: node }) =>
+        node instanceof HTMLElement && node.parentElement === word,
+    ),
+    true,
+  );
+  const count = flashes().length;
+  await userEvent.keyboard("x");
+  equal(flashes().length, count * 2);
+  await userEvent.keyboard("ab");
+  equal(r.container.querySelector("[data-retry-word]"), null);
+  await userEvent.click(button);
+  isNotNull(r.queryByRole("button", { name: /^Retry lesson on error/ }));
+  await userEvent.keyboard("x");
+  const words = r.container.querySelectorAll("[data-retry-word]");
+  equal(words.length > 1, true);
+  equal(flashes().at(-1)?.this, words[words.length - 1].lastElementChild);
+  await userEvent.keyboard("abc");
+  isNotNull(r.queryByText("abc", { selector: "span" }));
+  await userEvent.click(button);
+  equal(button.getAttribute("aria-pressed"), "false");
+  r.unmount();
+});
+
 test("capital display accepts lowercase without restarting the passage", async () => {
   PhoneticModelLoader.loader = FakePhoneticModel.loader;
   const r = render(

@@ -2,6 +2,7 @@ import { matchingProps, practiceMatching } from "@keybr/lesson";
 import { names } from "@keybr/lesson-ui";
 import { AppearanceToolContext } from "@keybr/pages-shared";
 import { useSettings } from "@keybr/settings";
+import { HardMode, hardModeProp } from "@keybr/textinput";
 import { PlaySounds, soundProps } from "@keybr/textinput-sounds";
 import { FontSizePicker } from "@keybr/textinput-ui";
 import { Icon, IconButton, useView } from "@keybr/widget";
@@ -13,6 +14,9 @@ import {
   mdiFormatLetterCaseUpper,
   mdiHelpCircleOutline,
   mdiKeyboardOutline,
+  mdiRepeat,
+  mdiRepeatOff,
+  mdiRepeatOnce,
   mdiRestart,
   mdiSkipNext,
   mdiSkipPrevious,
@@ -42,6 +46,11 @@ const labels = {
     focusBand: "Word focus band",
     skipPunctuation: "Skip punctuation",
     acceptLowercase: "Accept lowercase for capital letters",
+    hardMode: [
+      "Hard mode off. Click to retry the word on error.",
+      "Retry word on error. Click to retry the lesson.",
+      "Retry lesson on error. Click to turn hard mode off.",
+    ],
     sound: "Keyboard sounds",
   },
   de: {
@@ -52,6 +61,11 @@ const labels = {
     focusBand: "Wortfokus",
     skipPunctuation: "Satzzeichen überspringen",
     acceptLowercase: "Kleinbuchstaben statt Großbuchstaben akzeptieren",
+    hardMode: [
+      "Fehlermodus aus. Klicken, um das Wort bei Fehlern zu wiederholen.",
+      "Wort bei Fehlern wiederholen. Klicken für die ganze Lektion.",
+      "Lektion bei Fehlern wiederholen. Klicken zum Ausschalten.",
+    ],
     sound: "Tastaturklänge",
   },
 };
@@ -86,6 +100,7 @@ export function Controls({
   const { settings, updateSettings } = useSettings();
   const mode = settings.get(soundProps.playSounds);
   const matching = practiceMatching(settings);
+  const hardMode = settings.get(hardModeProp);
   return (
     <div
       id={names.controls}
@@ -205,6 +220,23 @@ export function Controls({
                   matchingProps.showCapitals,
                   matching.acceptLowercase && !matching.showCapitals,
                 ),
+            );
+            onResumeTyping();
+          }}
+        />
+        <IconButton
+          title={s.hardMode[hardMode]}
+          aria-label={s.hardMode[hardMode]}
+          aria-pressed={hardMode !== HardMode.Off}
+          icon={
+            <Icon shape={[mdiRepeatOff, mdiRepeatOnce, mdiRepeat][hardMode]} />
+          }
+          onClick={() => {
+            updateSettings(
+              settings.set(
+                hardModeProp,
+                [HardMode.Word, HardMode.Lesson, HardMode.Off][hardMode],
+              ),
             );
             onResumeTyping();
           }}

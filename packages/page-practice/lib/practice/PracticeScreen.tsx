@@ -11,7 +11,7 @@ import {
   type SettingsContextProps,
   useSettings,
 } from "@keybr/settings";
-import { textDisplayProps } from "@keybr/textinput";
+import { hardModeProp, textDisplayProps } from "@keybr/textinput";
 import { soundProps } from "@keybr/textinput-sounds";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { BookmarksContext } from "./bookmarks.ts";
@@ -29,6 +29,7 @@ export function PracticeScreen() {
       ...Object.values(textDisplayProps),
       ...Object.values(soundProps),
       ...Object.values(matchingProps),
+      hardModeProp,
       keyboardProps.colors,
       keyboardProps.pointers,
     ]) {

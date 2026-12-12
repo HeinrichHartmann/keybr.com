@@ -42,6 +42,18 @@ export const textInputProps = {
   spaceSkipsWords: booleanProp("textInput.spaceSkipsWords", false),
 } as const;
 
+export enum HardMode {
+  Off,
+  Word,
+  Lesson,
+}
+
+export const hardModeProp = enumProp(
+  "practice.hardMode",
+  HardMode,
+  HardMode.Off,
+);
+
 export function toTextInputSettings(settings: Settings): TextInputSettings {
   return {
     stopOnError: settings.get(textInputProps.stopOnError),

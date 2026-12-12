@@ -42,6 +42,11 @@ export function makeSoundPlayer(settings: Settings) {
     }
   };
   return (feedback: Feedback, codePoint?: number) => {
+    // A hard-mode rewind has its own cue even in keys-only presets.
+    if (feedback === Feedback.Retry) {
+      theme.play("blip", soundVolume);
+      return;
+    }
     if (playSounds === PlaySounds.All) {
       switch (feedback) {
         case Feedback.Succeeded:

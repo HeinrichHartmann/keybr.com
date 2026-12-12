@@ -3,6 +3,7 @@ import { toCodePoints } from "@keybr/unicode";
 import { deepEqual, equal, isFalse, isTrue, throws } from "rich-assert";
 import { Attr } from "./chars.ts";
 import { Histogram } from "./histogram.ts";
+import { HardMode, textInputSettings } from "./settings.ts";
 import { makeStats } from "./stats.ts";
 import { Feedback, TextInput } from "./textinput.ts";
 
@@ -12,6 +13,49 @@ const C = /* "c" */ 0x0063;
 const D = /* "d" */ 0x0064;
 const X = /* "x" */ 0x0078;
 const Space = /* SPACE */ 0x0020;
+
+test("word retry commits separators, rejects early spaces and scores every attempt", () => {
+  const input = new TextInput("ab cd, x", textInputSettings);
+  let time = 0;
+  const type = (text: string) => {
+    for (const cp of toCodePoints(text)) input.appendChar(++time, cp, 1);
+  };
+  type("ab ");
+  input.setMatching({ hardMode: HardMode.Word, skipPunctuation: false });
+  type("c ");
+  equal(input.pos, 3);
+  deepEqual(
+    input.chars.slice(3, 6).map((c) => c.attrs),
+    [Attr.Cursor | Attr.Retry, Attr.Retry, Attr.Retry],
+  );
+  type("c");
+  isFalse(input.chars.some((c) => Boolean(c.attrs & Attr.Retry)));
+  type("d,x");
+  equal(input.pos, 3);
+  type("cd, x");
+  isTrue(input.completed);
+  const stats = makeStats(input.steps);
+  equal(stats.errors, 2);
+  equal(stats.time, time - 1);
+  equal(stats.length, time);
+});
+
+test("lesson retry rewinds the same text and respects relaxed matching", () => {
+  const input = new TextInput("A, b", textInputSettings);
+  input.setMatching({
+    hardMode: HardMode.Lesson,
+    skipPunctuation: true,
+    lowerCase: (s) => s.toLowerCase(),
+  });
+  for (const cp of toCodePoints("a ")) input.appendChar(1, cp, 1);
+  equal(input.appendChar(1, X, 1), Feedback.Retry);
+  equal(input.pos, 0);
+  equal(input.lines.text, "A, b");
+  equal(input.chars[3].attrs, Attr.Retry);
+  for (const cp of toCodePoints("a b")) input.appendChar(2, cp, 1);
+  isTrue(input.completed);
+  equal(makeStats(input.steps).errors, 1);
+});
 
 test("the band follows required characters while skipped source text is revealed behind the cursor", () => {
   const source = "a, (one (two)) b!";

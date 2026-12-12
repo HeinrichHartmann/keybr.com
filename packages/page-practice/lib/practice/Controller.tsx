@@ -2,7 +2,11 @@ import { filterText, type KeyId, useKeyboard } from "@keybr/keyboard";
 import { BooksLesson, practiceMatching } from "@keybr/lesson";
 import { type Result } from "@keybr/result";
 import { useSettings } from "@keybr/settings";
-import { type LineList, toTextDisplaySettings } from "@keybr/textinput";
+import {
+  hardModeProp,
+  type LineList,
+  toTextDisplaySettings,
+} from "@keybr/textinput";
 import { addKey, deleteKey, emulateLayout } from "@keybr/textinput-events";
 import { useSoundPlayer } from "@keybr/textinput-sounds";
 import { useDocumentEvent, useHotkeys, useWindowEvent } from "@keybr/widget";
@@ -89,6 +93,7 @@ function useLessonState(
   const { readingParagraph } = useContext(PracticeFrameContext);
   const { settings } = useSettings();
   const { skipPunctuation, acceptLowercase } = practiceMatching(settings);
+  const hardMode = settings.get(hardModeProp);
   const trailing = useRef<readonly number[]>([]);
   const playSounds = useSoundPlayer();
   const player = useRef(playSounds);
@@ -196,12 +201,13 @@ function useLessonState(
   useLayoutEffect(() => {
     if (!skipPunctuation) trailing.current = [];
     handlers.state.setMatching({
+      hardMode,
       skipPunctuation,
       lowerCase: acceptLowercase
         ? progress.lesson.model.language.lowerCase
         : undefined,
     });
     setLines(handlers.state.lines);
-  }, [handlers, skipPunctuation, acceptLowercase, progress]);
+  }, [handlers, skipPunctuation, acceptLowercase, hardMode, progress]);
   return handlers;
 }

@@ -8,12 +8,13 @@ import {
   splitStyledText,
   type StyledText,
 } from "./chars.ts";
-import { type TextInputSettings } from "./settings.ts";
+import { HardMode, type TextInputSettings } from "./settings.ts";
 
 export enum Feedback {
   Succeeded,
   Recovered,
   Failed,
+  Retry,
 }
 
 export type Step = {
@@ -26,6 +27,7 @@ export type Step = {
 export type StepListener = (step: Step) => void;
 
 export type InputMatching = {
+  readonly hardMode?: HardMode;
   readonly skipPunctuation: boolean;
   readonly lowerCase?: (text: string) => string;
 };
@@ -95,6 +97,16 @@ export class TextInput {
   readonly #asideOnly: boolean;
   #filteredPrompt?: { text: string; offsets: number[] };
   #dismissed = false;
+  // After a rewind, scoring follows typed attempts rather than the caret.
+  #attempts?: Step[];
+  #retryMark?: {
+    readonly start: number;
+    readonly end: number;
+    readonly mode: HardMode;
+  };
+  get retry() {
+    return this.#retryMark;
+  }
   #steps: (Step & { readonly char: Char; readonly index: number })[] = [];
   #garbage: (Step & { readonly char: Char })[] = [];
   #typo!: boolean;
@@ -120,6 +132,8 @@ export class TextInput {
   }
 
   reset(): void {
+    this.#attempts = undefined;
+    this.#retryMark = undefined;
     this.#dismissed = false;
     this.#steps = [];
     this.#garbage = [];
@@ -182,6 +196,11 @@ export class TextInput {
   }
 
   setMatching(matching: InputMatching) {
+    if (matching.hardMode !== this.#matching.hardMode) {
+      this.#garbage = [];
+      this.#typo = false;
+      this.#retryMark = undefined;
+    }
     this.#matching = matching;
     this.#update();
   }
@@ -210,7 +229,7 @@ export class TextInput {
   }
 
   get steps(): readonly Step[] {
-    return this.#steps;
+    return this.#attempts ?? this.#steps;
   }
 
   get chars(): readonly Char[] {
@@ -272,6 +291,7 @@ export class TextInput {
     codePoint: CodePoint,
     timeToType: number,
   ): Feedback {
+    this.#retryMark = undefined;
     if (
       this.#matching.skipPunctuation &&
       this.#asideOnly &&
@@ -296,6 +316,33 @@ export class TextInput {
     }
 
     const { codePoint: expected } = this.at(index);
+    const hardMode = this.#matching.hardMode ?? HardMode.Off;
+    if (hardMode !== HardMode.Off && !this.#matches(expected, codePoint)) {
+      const miss = { timeStamp, codePoint: expected, timeToType, typo: true };
+      (this.#attempts ??= [...this.#steps]).push(miss);
+      this.onStep(miss);
+      if (hardMode === HardMode.Word) {
+        // A word is committed only after its required separator was typed.
+        while (this.#steps.length) {
+          const last = this.#steps.at(-1)!;
+          if (this.at(last.index).codePoint === 32) break;
+          this.#steps.pop();
+        }
+        const start = this.pos;
+        let end = start;
+        while (end < this.length && this.at(end).codePoint !== 32) end++;
+        this.#retryMark = {
+          start,
+          end: Math.max(start + 1, end),
+          mode: hardMode,
+        };
+      } else {
+        this.#steps = [];
+        this.#retryMark = { start: 0, end: this.length, mode: hardMode };
+      }
+      this.#typo = false;
+      return this.#return(Feedback.Retry);
+    }
 
     if (expected !== 0x0020 && codePoint === 0x0020) {
       if (
@@ -381,6 +428,12 @@ export class TextInput {
       const [head, ...tail] = remaining;
       chars.push({ ...head, attrs: Attr.Cursor }, ...tail);
     }
+    if (this.#retryMark) {
+      const { start, end } = this.#retryMark;
+      for (let i = start; i < end; i++) {
+        chars[i] = { ...chars[i], attrs: chars[i].attrs | Attr.Retry };
+      }
+    }
     const lines = { text, lines: [{ text, chars }] };
     this.#output = { chars, lines, remaining };
   }
@@ -388,6 +441,7 @@ export class TextInput {
   #addStep(step: Step, index = this.pos): void {
     const attrs = step.typo ? Attr.Miss : Attr.Hit;
     this.#steps.push({ ...step, index, char: { ...this.at(index), attrs } });
+    this.#attempts?.push(step);
     this.onStep(step);
   }
 

@@ -1,5 +1,6 @@
 import { matchingProps } from "@keybr/lesson";
 import { useSettings } from "@keybr/settings";
+import { HardMode, type TextInput } from "@keybr/textinput";
 import { TextArea } from "@keybr/textinput-ui";
 import { HotkeysEnabledContext, useWindowEvent } from "@keybr/widget";
 import {
@@ -20,15 +21,35 @@ export function PracticePassage({
   finished = false,
   preview = false,
   focusRef,
+  retry,
   ...props
 }: ComponentProps<typeof TextArea> & {
   id?: string;
   keyboardVisible?: boolean;
   band?: ReactNode;
   finished?: boolean;
+  retry?: TextInput["retry"];
 }) {
   const slotRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!retry) return;
+    const passage = textRef.current!;
+    const bandInk =
+      retry.mode === HardMode.Lesson
+        ? "[data-typing-band] :is(strong, [data-distance])"
+        : "[data-typing-band] strong";
+    const targets = passage.querySelectorAll<HTMLElement>(
+      `[data-retry-word] > span:not([aria-hidden]), ${bandInk}`,
+    );
+    const animations = Array.from(targets, (target) =>
+      target.animate([{ color: "#dc282d" }, {}], {
+        duration: 350,
+        easing: "ease-out",
+      }),
+    );
+    return () => animations.forEach((animation) => animation.cancel());
+  }, [retry]);
   const enabled = useContext(HotkeysEnabledContext);
   const { settings } = useSettings();
   const showCapitals = !preview && settings.get(matchingProps.showCapitals);

@@ -116,6 +116,7 @@ export function specialChar(
 }
 
 function getClassName({ attrs }: { readonly attrs: Attr }) {
+  attrs &= ~Attr.Retry;
   if (
     attrs === Attr.Hit ||
     attrs === Attr.Miss ||

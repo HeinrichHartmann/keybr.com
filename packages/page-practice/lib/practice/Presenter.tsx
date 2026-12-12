@@ -138,6 +138,7 @@ export class Presenter extends PureComponent<Props, State> {
         textInput={
           <PracticePassage
             id={names.textInput}
+            retry={state.textInput.retry}
             size={
               state.lesson instanceof GuidedLesson
                 ? "X1"

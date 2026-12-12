@@ -1,4 +1,5 @@
 import {
+  Attr,
   type Char,
   charArraysAreEqual,
   Impression,
@@ -215,6 +216,7 @@ const TextItem = memo(
       <>
         <span
           style={textItemStyle}
+          data-retry-word={chars.some((c) => c.attrs & Attr.Retry) || undefined}
           className={initial ? styles.initial : undefined}
         >
           {music && <span className={styles.baseline} aria-hidden="true" />}
