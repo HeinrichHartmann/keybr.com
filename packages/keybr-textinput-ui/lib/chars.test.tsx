@@ -1,11 +1,46 @@
 import { test } from "node:test";
+import { Language } from "@keybr/keyboard";
 import { Attr, textDisplaySettings } from "@keybr/textinput";
+import { isValidElement } from "react";
 import { deepEqual } from "rich-assert";
 import { renderChars } from "./chars.tsx";
 
 const hitStyle = {
   color: "var(--textinput--hit__color)",
 };
+
+test("music ink follows sound families without changing error feedback", () => {
+  const chars = Array.from("Schämp!", (letter) => ({
+    codePoint: letter.codePointAt(0)!,
+    attrs: letter === "p" ? Attr.Miss : Attr.Normal,
+  }));
+  const nodes = renderChars(
+    { ...textDisplaySettings, language: Language.DE },
+    chars,
+    true,
+  );
+  deepEqual(
+    nodes.map((node) => {
+      if (
+        !isValidElement<{
+          "children": string;
+          "data-sound-ink"?: string;
+          "style": { color: string };
+        }>(node)
+      )
+        throw new Error("Expected span");
+      const { children, "data-sound-ink": ink, style } = node.props;
+      return [children, ink, style.color];
+    }),
+    [
+      ["Sch", "held", "var(--textinput__color)"],
+      ["ä", "open", "var(--textinput__color)"],
+      ["m", "held", "var(--textinput__color)"],
+      ["p", "tap", "var(--textinput--miss__color)"],
+      ["!", undefined, "var(--textinput__color)"],
+    ],
+  );
+});
 
 test("render empty chars", () => {
   deepEqual(renderChars(textDisplaySettings, []), []);

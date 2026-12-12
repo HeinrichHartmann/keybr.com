@@ -8,7 +8,7 @@ import {
   textDisplayProps,
   WhitespaceStyle,
 } from "@keybr/textinput";
-import { soundProps, SoundTheme } from "@keybr/textinput-sounds";
+import { PlaySounds, soundProps, SoundTheme } from "@keybr/textinput-sounds";
 import { COLORS } from "@keybr/themes";
 
 const designs: Record<string, [string, SoundTheme, number?]> = {
@@ -19,13 +19,14 @@ const designs: Record<string, [string, SoundTheme, number?]> = {
   "handwriting": ["Parisienne", SoundTheme.DEFAULT],
   "gothic": ["Fondamento", SoundTheme.DEFAULT],
   "modern-classic": ["Merriweather", SoundTheme.MECHANICAL2],
-  "music": ["Nunito", SoundTheme.MUSIC],
+  "music": ["Playpen Sans", SoundTheme.MUSIC],
 };
 export const themeFields = [
   ...Object.values(textDisplayProps),
   keyboardProps.colors,
   keyboardProps.pointers,
   soundProps.soundTheme,
+  soundProps.playSounds,
 ];
 export function isTypewriter(id: string) {
   return id === "typewriter" || id === "typewriter-dark";
@@ -48,7 +49,13 @@ export function preset(color: string) {
     .set(textDisplayProps.impression, Impression.Off)
     .set(
       textDisplayProps.whitespaceStyle,
-      ["handwriting", "gothic", "typewriter", "terminal-8bit"].includes(id)
+      [
+        "handwriting",
+        "gothic",
+        "music",
+        "typewriter",
+        "terminal-8bit",
+      ].includes(id)
         ? WhitespaceStyle.Space
         : WhitespaceStyle.Bullet,
     )
@@ -75,7 +82,11 @@ export function preset(color: string) {
             ? CaretShapeStyle.Line
             : CaretShapeStyle.Underline,
     )
-    .set(soundProps.soundTheme, sound);
+    .set(soundProps.soundTheme, sound)
+    .set(
+      soundProps.playSounds,
+      id === "handwriting" ? PlaySounds.None : PlaySounds.KeysOnly,
+    );
 }
 export function themeValues(settings: Settings) {
   const entry = (prop: AnyProp<unknown>) => [

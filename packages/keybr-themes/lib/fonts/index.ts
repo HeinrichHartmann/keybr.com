@@ -131,6 +131,8 @@ export const FONTS_FACES: readonly FontFace[] = [
   new FontFace("Merriweather", "400", "normal", ["whitespace", "serif"], ["latin"]),
   new FontFace("Parisienne", "400", "normal", ["whitespace", "cursive"], ["latin"]),
   new FontFace("Fondamento", "400", "normal", ["whitespace", "serif"], ["latin"]),
+  new FontFace("Playpen Sans", "400", "normal", ["whitespace", "cursive"], ["latin"]),
+  new FontFace("Playwrite DE SAS", "400", "normal", ["whitespace", "cursive"], ["latin"]),
   new FontFace("UnifrakturMaguntia", "400", "normal", ["whitespace", "serif"], ["latin"]),
   new FontFace("Share Tech", "400", "normal", ["whitespace", "sans-serif"], ["latin"]),
   new FontFace("VT323", "400", "normal", ["whitespace", "monospace"], ["latin"]),

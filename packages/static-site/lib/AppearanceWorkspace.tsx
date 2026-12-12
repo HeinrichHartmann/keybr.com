@@ -1,7 +1,6 @@
 import { parseColor } from "@keybr/color";
 import { Settings, SettingsContext, useSettings } from "@keybr/settings";
 import { textDisplayProps } from "@keybr/textinput";
-import { PlaySounds, soundProps } from "@keybr/textinput-sounds";
 import {
   applyTheme,
   clearTheme,
@@ -172,13 +171,7 @@ export function AppearanceWorkspace({ children }: { children: ReactNode }) {
       typewriter && !fonts.consent && !workspace.useLocalTypewriterFont,
     );
     switchColor(custom ? draft!.base : id);
-    updateSettings(
-      id === "music"
-        ? next.set(soundProps.playSounds, PlaySounds.KeysOnly)
-        : id === "handwriting"
-          ? next.set(soundProps.playSounds, PlaySounds.None)
-          : next,
-    );
+    updateSettings(next);
     save({ ...workspace, custom, draft });
   }
   return (

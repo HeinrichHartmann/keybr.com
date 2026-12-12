@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fitVersePage } from "./verse-fit.ts";
 
+test("the clef gutter is reserved on wrapped rows", () => {
+  const fit = fitVersePage([[[2, 2, 2, 2]]], true, 92, 40, 20, 1, 1);
+  assert.ok(fit.size < 20);
+  assert.ok(fit.width <= 92 && fit.height <= 40);
+});
+
 test("a poem reserves room for the widest line and the tallest stanza independently", () => {
   const fit = fitVersePage(
     [[[8]], [[1], [1], [1], [1]]],

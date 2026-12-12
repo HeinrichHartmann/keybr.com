@@ -1,9 +1,24 @@
 @writing-paper: #fcfcfa;
 
 html[data-color="music"] {
-  .light-theme-props(#f6f3ed; #37364d; #65577e; #a14448);
-  --background-image: url(../../assets/bg-music.svg);
-  --textinput-cursor__background-color: #65577e;
+  .light-theme-props(#fffefb; #373d40; #705362; #a42a20);
+  --background-image:
+    linear-gradient(#fffdf9a6, #fffdf9a6),
+    url(../../assets/bg-typescript-paper.png);
+  --textinput-cursor__background-color: #343e5c;
+
+  [data-sound-ink="open"] {
+    --textinput__color: #8a526c;
+    --textinput--hit__color: #612f47;
+  }
+  [data-sound-ink="held"] {
+    --textinput__color: #717976;
+    --textinput--hit__color: #48534e;
+  }
+  [data-sound-ink="tap"] {
+    --textinput__color: #747782;
+    --textinput--hit__color: #494e5a;
+  }
 }
 
 :root {
@@ -85,6 +100,7 @@ html[data-color="handwriting"] {
 html:is(
     [data-color="typewriter"],
     [data-color="typewriter-dark"],
+    [data-color="music"],
     [data-color="handwriting"]
   )
   :is(body, :fullscreen) {

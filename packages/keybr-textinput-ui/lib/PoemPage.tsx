@@ -49,7 +49,12 @@ export function PoemPage({
         }
         return value;
       };
-      const marker = width(specialChar(settings.whitespaceStyle, 32));
+      const space = specialChar(settings.whitespaceStyle, 32);
+      const marker =
+        width(space) +
+        (space === "\u00a0" && style.wordSpacing !== "normal"
+          ? parseFloat(style.wordSpacing) / parseFloat(style.fontSize)
+          : 0);
       const verses = (typeof sample === "string" ? [sample] : sample).map(
         (text) =>
           text
@@ -71,6 +76,9 @@ export function PoemPage({
         box.clientHeight,
         parseFloat(style.fontSize),
         parseFloat(style.lineHeight) / parseFloat(style.fontSize),
+        (parseFloat(style.paddingInlineStart) +
+          parseFloat(style.paddingInlineEnd)) /
+          parseFloat(style.fontSize),
       );
       target.style.fontSize = `${fit.size}px`;
       target.style.inlineSize = `${fit.width}px`;

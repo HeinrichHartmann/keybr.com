@@ -15,6 +15,50 @@
   -webkit-text-stroke-width: 0.02em;
 }
 
+[data-color="music"] .root {
+  box-sizing: border-box;
+  padding-inline: 1.8em 1.4em;
+  line-height: 2.2;
+  word-spacing: 0.3em;
+  isolation: isolate;
+}
+
+.baseline {
+  display: inline-block;
+  vertical-align: baseline;
+  inline-size: 0;
+  block-size: 0;
+}
+
+.staffLayer {
+  --staff-extension: min(1.25em, 2vi, 1rem);
+  --clef-inset: calc(var(--staff-extension) + 0.14em);
+
+  position: relative;
+  z-index: -1;
+  block-size: 0;
+  margin-inline: -1.8em -1.4em;
+  pointer-events: none;
+}
+
+.staffLayer > div {
+  position: absolute;
+  inset-inline: calc(0px - var(--staff-extension));
+  // The rules span y=22..70 in the SVG: fit that span to the font's capitals.
+  block-size: calc(1cap / 0.48);
+  background:
+    url(./treble-clef.svg) left var(--clef-inset) top / 0.94em 100% no-repeat,
+    url(./music-staff.svg) left top / 100% 100% no-repeat;
+  // The bottom rule in music-staff.svg is at y=70 in its 100-unit viewBox.
+  transform: translateY(-70%);
+}
+
+.root[dir="rtl"] .staffLayer > div {
+  background-position-x:
+    right var(--clef-inset),
+    left;
+}
+
 .boldInk {
   --typing-guide-weight: 700;
   --typing-font-weight: 700;

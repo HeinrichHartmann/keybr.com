@@ -1,11 +1,13 @@
 import { deepStrictEqual } from "node:assert";
 import { test } from "node:test";
+import { PlaySounds, soundProps } from "@keybr/textinput-sounds";
 import { equal } from "rich-assert";
 import { applyThemeAttributes } from "./theme.ts";
 import {
   preset,
   readWorkspace,
   themeValues,
+  withTheme,
   workspaceKey,
 } from "./theme-presets.ts";
 
@@ -43,6 +45,19 @@ test("System, Light and Dark differ only in palette", () => {
   for (const id of ["system", "dark"]) {
     deepStrictEqual(themeValues(preset(id)), light);
   }
+});
+
+test("selecting a preset restores its playback without changing the volume", () => {
+  const muted = preset("music")
+    .set(soundProps.playSounds, PlaySounds.None)
+    .set(soundProps.soundVolume, 0.25);
+  const sounding = withTheme(muted, preset("typewriter-dark"));
+  equal(sounding.get(soundProps.playSounds), PlaySounds.KeysOnly);
+  equal(sounding.get(soundProps.soundVolume), 0.25);
+  equal(
+    withTheme(sounding, preset("handwriting")).get(soundProps.playSounds),
+    PlaySounds.None,
+  );
 });
 
 test("apply color from cookie, interface font is always the default", () => {

@@ -6,8 +6,10 @@ export function fitVersePage(
   height: number,
   preferred: number,
   leading: number,
+  gutterEm = 0,
 ) {
   const layout = (size: number) => {
+    const gutter = gutterEm * size;
     let widest = 0;
     let tallest = 1;
     for (const verse of verses) {
@@ -18,7 +20,7 @@ export function fitVersePage(
         for (const word of words) {
           // Inline word boxes are rounded individually by the browser.
           const advance = Math.ceil(word * size * 64) / 64;
-          if (wrap && line > 0 && line + advance > width - 2) {
+          if (wrap && line > 0 && line + advance > width - gutter - 2) {
             rows++;
             line = 0;
           }
@@ -30,7 +32,7 @@ export function fitVersePage(
     }
     return {
       size,
-      width: Math.ceil(widest) + 2,
+      width: Math.ceil(widest + gutter) + 2,
       height: Math.ceil(tallest * size * leading),
     };
   };

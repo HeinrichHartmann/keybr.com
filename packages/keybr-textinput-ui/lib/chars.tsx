@@ -4,6 +4,7 @@ import {
   type TextDisplaySettings,
   WhitespaceStyle,
 } from "@keybr/textinput";
+import { soundOfKey } from "@keybr/textinput-sounds";
 import { type CodePoint } from "@keybr/unicode";
 import { type ReactNode } from "react";
 import * as styles from "./chars.module.less";
@@ -12,9 +13,15 @@ import { getTextStyle } from "./styles.ts";
 export function renderChars(
   settings: TextDisplaySettings,
   chars: readonly Char[],
+  music = false,
 ): ReactNode[] {
   const nodes: ReactNode[] = [];
-  type Span = { chars: CodePoint[]; attrs: number; cls: string | null };
+  type Span = {
+    chars: CodePoint[];
+    attrs: number;
+    cls: string | null;
+    ink?: string;
+  };
   let span: Span = { chars: [], attrs: 0, cls: null };
   const pushSpan = (nextSpan: Span) => {
     if (span.chars.length > 0) {
@@ -22,6 +29,7 @@ export function renderChars(
         <span
           key={nodes.length}
           className={getClassName(span)}
+          {...(span.ink && { "data-sound-ink": span.ink })}
           style={getTextStyle(span, /* special= */ false)}
         >
           {String.fromCodePoint(...span.chars)}
@@ -33,8 +41,11 @@ export function renderChars(
   for (let i = 0; i < chars.length; i++) {
     const { codePoint, attrs, cls = null } = chars[i];
     if (codePoint > 0x0020) {
-      if (span.attrs !== attrs || span.cls !== cls) {
-        pushSpan({ chars: [], attrs, cls });
+      const ink = music
+        ? soundInk(chars, i, settings.language.id === "de")
+        : undefined;
+      if (span.attrs !== attrs || span.cls !== cls || span.ink !== ink) {
+        pushSpan({ chars: [], attrs, cls, ink });
       }
       span.chars.push(codePoint);
     } else {
@@ -52,6 +63,33 @@ export function renderChars(
   }
   pushSpan({ chars: [], attrs: 0, cls: null });
   return nodes;
+}
+
+function soundInk(chars: readonly Char[], i: number, german: boolean) {
+  const letter = String.fromCodePoint(chars[i].codePoint).toLowerCase();
+  if (
+    german &&
+    (letter === "ß" ||
+      (letter === "c" &&
+        String.fromCodePoint(chars[i - 1]?.codePoint ?? 0).toLowerCase() ===
+          "s" &&
+        String.fromCodePoint(chars[i + 1]?.codePoint ?? 0).toLowerCase() ===
+          "h"))
+  ) {
+    return "held";
+  }
+  switch (soundOfKey(letter)?.kind) {
+    case "vowel":
+      return "open";
+    case "fricative":
+    case "liquid":
+    case "nasal":
+      return "held";
+    case "stop":
+      return "tap";
+    default:
+      return undefined;
+  }
 }
 
 export function specialChar(

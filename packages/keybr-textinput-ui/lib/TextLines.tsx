@@ -15,6 +15,8 @@ import {
   type CSSProperties,
   memo,
   type ReactNode,
+  useLayoutEffect,
+  useRef,
 } from "react";
 import * as charsStyles from "./chars.module.less";
 import { renderChars } from "./chars.tsx";
@@ -65,6 +67,7 @@ export const TextLines = memo(function TextLines({
           chars={chars}
           className={className}
           illuminated={illuminated && index === 0}
+          music={color === "music"}
           style={settings.font.cssProperties}
         />
       </LineTemplate>
@@ -75,6 +78,7 @@ export const TextLines = memo(function TextLines({
         chars={chars}
         className={className}
         illuminated={illuminated && index === 0}
+        music={color === "music"}
         style={settings.font.cssProperties}
       />
     ),
@@ -88,12 +92,14 @@ const TextLine = memo(
     chars,
     className,
     illuminated,
+    music,
     style,
   }: {
     readonly settings: TextDisplaySettings;
     readonly chars: readonly Char[];
     readonly className: string;
     readonly illuminated: boolean;
+    readonly music: boolean;
     readonly style: CSSProperties;
   }): ReactNode {
     const items: Char[][] = [];
@@ -138,12 +144,14 @@ const TextLine = memo(
         style={style}
         dir={settings.language.direction}
       >
+        {music && <MusicStaff />}
         {items.map((chars, index) => (
           <TextItem
             key={index}
             settings={settings}
             chars={chars}
             initial={initialEnd > 0 && index === 0}
+            music={music}
           />
         ))}
       </div>
@@ -152,19 +160,56 @@ const TextLine = memo(
   (prevProps, nextProps) =>
     prevProps.settings === nextProps.settings &&
     prevProps.illuminated === nextProps.illuminated &&
+    prevProps.music === nextProps.music &&
     charArraysAreEqual(prevProps.chars, nextProps.chars) && // deep equality
     prevProps.className === nextProps.className,
 );
+
+function MusicStaff() {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const layer = ref.current!;
+    const line = layer.parentElement!;
+    function align() {
+      const top = layer.getBoundingClientRect().top;
+      const rows = new Set(
+        Array.from(
+          line.querySelectorAll(`.${styles.baseline}`),
+          (mark) => mark.getBoundingClientRect().top - top,
+        ),
+      );
+      while (layer.children.length > rows.size) layer.lastChild!.remove();
+      let index = 0;
+      for (const y of rows) {
+        const row =
+          layer.childNodes[index++] ??
+          layer.appendChild(document.createElement("div"));
+        if (row instanceof HTMLElement) row.style.top = `${y}px`;
+      }
+    }
+    align();
+    const resize = new ResizeObserver(align);
+    resize.observe(line);
+    document.fonts.addEventListener("loadingdone", align);
+    return () => {
+      resize.disconnect();
+      document.fonts.removeEventListener("loadingdone", align);
+    };
+  }, []);
+  return <div ref={ref} className={styles.staffLayer} aria-hidden="true" />;
+}
 
 const TextItem = memo(
   function TextItem({
     settings,
     chars,
     initial,
+    music,
   }: {
     readonly settings: TextDisplaySettings;
     readonly chars: readonly Char[];
     readonly initial: boolean;
+    readonly music: boolean;
   }): ReactNode {
     return (
       <>
@@ -172,7 +217,8 @@ const TextItem = memo(
           style={textItemStyle}
           className={initial ? styles.initial : undefined}
         >
-          {renderChars(settings, chars)}
+          {music && <span className={styles.baseline} aria-hidden="true" />}
+          {renderChars(settings, chars, music)}
         </span>
         {chars.at(-1)?.cls === verseBreak.cls && <br />}
       </>
@@ -181,5 +227,6 @@ const TextItem = memo(
   (prevProps, nextProps) =>
     prevProps.settings === nextProps.settings &&
     prevProps.initial === nextProps.initial &&
+    prevProps.music === nextProps.music &&
     charArraysAreEqual(prevProps.chars, nextProps.chars), // deep equality
 );
