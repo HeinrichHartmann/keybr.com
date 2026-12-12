@@ -55,8 +55,6 @@ export const Controller = memo(function Controller({
     onSkipped?.();
   };
   useHotkeys({
-    ["Ctrl+ArrowLeft"]: handleResetLesson,
-    ["Ctrl+ArrowRight"]: skipLesson,
     ["Escape"]: handleResetLesson,
   });
   useWindowEvent("focus", handleResetLesson);

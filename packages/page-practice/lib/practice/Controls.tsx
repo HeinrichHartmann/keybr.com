@@ -300,31 +300,36 @@ export function Controls({
           title={
             onPreviousLesson
               ? de
-                ? "Zum vorherigen Abschnitt wechseln."
-                : "Go back to the previous passage."
+                ? "Zum vorherigen Abschnitt wechseln (←)."
+                : "Go back to the previous passage (←)."
               : de
                 ? "Kein vorheriger Abschnitt."
                 : "No previous passage."
           }
           aria-label={s.previous}
+          aria-keyshortcuts="ArrowLeft"
           icon={<Icon shape={mdiSkipPrevious} />}
           disabled={!onPreviousLesson}
           onClick={onPreviousLesson ?? undefined}
         />
         <IconButton
           icon={<Icon shape={mdiRestart} />}
-          title={formatMessage({
-            id: "practice.widget.resetLesson.description",
-            defaultMessage: "Reset the current lesson (Ctrl + Left Arrow).",
-          })}
+          aria-keyshortcuts="Escape"
+          title={
+            de
+              ? "Aktuelle Lektion neu starten (Esc)."
+              : "Reset the current lesson (Esc)."
+          }
           onClick={onResetLesson}
         />
         <IconButton
           icon={<Icon shape={mdiSkipNext} />}
-          title={formatMessage({
-            id: "practice.widget.skipLesson.description",
-            defaultMessage: "Skip the current lesson (Ctrl + Right Arrow).",
-          })}
+          aria-keyshortcuts="ArrowRight"
+          title={
+            de
+              ? "Zum nächsten Abschnitt wechseln (→)."
+              : "Skip to the next passage (→)."
+          }
           onClick={onSkipLesson}
         />
       </div>

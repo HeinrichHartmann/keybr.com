@@ -14,6 +14,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .nav,
+  .helpButton,
   .body [role="toolbar"] {
     transition: opacity 180ms ease-out;
   }
@@ -70,8 +71,50 @@
   font: inherit;
 }
 
+.helpButton {
+  position: fixed;
+  inset-inline-end: max(0.75rem, env(safe-area-inset-right));
+  inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 3;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: var(--separator-border);
+  border-radius: 50%;
+  color: var(--text-color);
+  background: var(--studio-surface, var(--background-color));
+  font: inherit;
+  cursor: pointer;
+}
+
+.helpDialog {
+  max-inline-size: min(30rem, 85vi);
+  padding: 1.25rem;
+  border: var(--separator-border);
+  border-radius: 0.6rem;
+  color: var(--text-color);
+  background: var(--background-color);
+
+  h2 {
+    margin-block-start: 0;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: minmax(7em, auto) 1fr;
+    gap: 1rem;
+    margin-block: 0.6rem;
+  }
+  dd {
+    margin: 0;
+  }
+  &::backdrop {
+    background: rgb(0 0 0 / 40%);
+  }
+}
+
 .body[data-faded]:has([data-practice-passage] textarea:focus) {
   .nav,
+  .helpButton,
   [role="toolbar"] {
     opacity: 0;
   }

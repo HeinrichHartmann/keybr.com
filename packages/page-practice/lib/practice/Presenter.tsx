@@ -129,12 +129,7 @@ export class Presenter extends PureComponent<Props, State> {
             onResumeTyping={() => this.focusRef.current?.focus()}
             onResetLesson={handleResetLesson}
             onPreviousLesson={
-              this.props.onPreviousLesson &&
-              (() => {
-                this.setState({ finished: null });
-                this.props.onPreviousLesson?.();
-                this.focusRef.current?.focus();
-              })
+              this.props.onPreviousLesson && this.handlePreviousLesson
             }
             onSkipLesson={handleSkipLesson}
             onHelp={handleHelp}
@@ -143,6 +138,11 @@ export class Presenter extends PureComponent<Props, State> {
         textInput={
           <PracticePassage
             id={names.textInput}
+            bookPosition={passage?.position}
+            onPreviousPassage={
+              this.props.onPreviousLesson && this.handlePreviousLesson
+            }
+            onNextPassage={handleSkipLesson}
             retry={state.textInput.retry}
             size={
               state.lesson instanceof GuidedLesson
@@ -205,6 +205,12 @@ export class Presenter extends PureComponent<Props, State> {
       return;
     }
     this.props.onSkipLesson();
+    this.focusRef.current?.focus();
+  };
+
+  handlePreviousLesson = () => {
+    this.setState({ finished: null });
+    this.props.onPreviousLesson?.();
     this.focusRef.current?.focus();
   };
 

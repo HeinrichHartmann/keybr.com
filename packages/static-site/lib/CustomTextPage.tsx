@@ -232,6 +232,9 @@ function Content({
           <Practice
             key={`${index}:${restart}`}
             readingParagraph={passage.text}
+            jumpToChapter={(chapter) =>
+              setIndex(chapters[chapter - 1].paragraphIndex)
+            }
             readingPosition={{
               chapter: passage.chapter + 1,
               chapters: chapters.length,

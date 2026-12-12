@@ -110,6 +110,37 @@ test("Custom Text opens a focused paste area and its own history section", async
   equal(window.location.hash, "#/custom");
 });
 
+test("corner help keeps question marks typable and restores focus on Escape", async () => {
+  window.location.hash = "#/custom";
+  const r = render(<App pages={pages} initial={() => "en"} />);
+  const editor = await r.findByRole("textbox", {
+    name: "Paste your text here",
+  });
+  await userEvent.type(editor, "?");
+  equal((editor as HTMLTextAreaElement).value, "?");
+  isNull(r.queryByRole("dialog"));
+  const help = r.getByRole("button", { name: "Keyboard shortcuts" });
+  // jsdom does not implement native modal dialogs.
+  const dialog = r.container.querySelector("dialog")!;
+  dialog.showModal = () => {
+    dialog.open = true;
+    dialog.querySelector("button")!.focus();
+  };
+  dialog.close = () => {
+    dialog.open = false;
+    dialog.dispatchEvent(new window.Event("close"));
+  };
+  await userEvent.click(help);
+  isNotNull(r.getByRole("dialog", { name: "Keyboard shortcuts" }));
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => equal(document.activeElement === editor, true));
+  help.focus();
+  await userEvent.keyboard("?");
+  isNotNull(r.getByRole("dialog", { name: "Keyboard shortcuts" }));
+  await userEvent.click(r.getByRole("button", { name: "Close" }));
+  await waitFor(() => equal(document.activeElement === help, true));
+});
+
 test("Custom Text starts practice on paste and remembers the text", async () => {
   const r = render(
     <App pages={pages} buildInfo={buildInfo} initial={() => "en"} />,
@@ -252,13 +283,20 @@ test("chapter jumps reach late chapters and restart previously read chapters", a
     wordIndex: 75,
     wordList: Array<string>(100).fill("word"),
   };
-  const select = await r.findByRole("combobox", { name: "Jump to chapter…" });
   for (let attempt = 0; attempt < 2; attempt++) {
+    const select = await r.findByRole("combobox", { name: "Jump to chapter…" });
     bookmarks.save(position);
     await userEvent.selectOptions(select, chapter.id);
     await waitFor(() => equal(r.getByRole("status").textContent, "1224"));
     equal(bookmarks.restore(position), 0);
-    equal((select as HTMLSelectElement).value, "");
+    equal(
+      (
+        r.getByRole("combobox", {
+          name: "Jump to chapter…",
+        }) as HTMLSelectElement
+      ).value,
+      "",
+    );
   }
   equal(
     within(r.getByRole("navigation", { name: "Library location" }))

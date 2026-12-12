@@ -2,7 +2,7 @@ import { KeyboardOptions } from "@keybr/keyboard";
 import { lessonProps, LessonType } from "@keybr/lesson";
 import { type PracticeFrame } from "@keybr/page-practice";
 import { SettingsContext, useSettings } from "@keybr/settings";
-import { type ComponentType, useMemo } from "react";
+import { type ComponentType, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { Link, Navigate, useNavigate } from "react-router";
 import { bookmarks } from "./bookmarks.ts";
@@ -25,6 +25,7 @@ export function PracticeContent({
   const { language } = KeyboardOptions.from(settings);
   const book = selectedBook(settings, language);
   const navigate = useNavigate();
+  const [chapterJump, setChapterJump] = useState(0);
   const active = mode ?? settings.get(lessonProps.type);
   const scoped = useMemo(() => {
     const next =
@@ -62,10 +63,12 @@ export function PracticeContent({
     >
       {active === LessonType.BOOKS && book ? (
         <Practice
-          key={mode?.id}
+          key={`${book.id}:${chapterJump}`}
           title={book.title}
           {...readingFrame(book, locale, (paragraphIndex) => {
             bookmarks.reset(book, paragraphIndex);
+            if (paragraphIndex === scoped.get(lessonProps.books.paragraphIndex))
+              setChapterJump((n) => n + 1);
             updateSettings(
               scoped.set(lessonProps.books.paragraphIndex, paragraphIndex),
             );
@@ -97,6 +100,7 @@ function readingFrame(
   const entry = findEntry(book.id);
   const chapters = entry?.chapters ?? [];
   return {
+    jumpToChapter: (chapter) => onChapter(chapters[chapter - 1].paragraphIndex),
     context: (
       <nav className={styles.crumbs} aria-label={strings.libraryLocation}>
         <Link to="/books/pick">{strings.books}</Link>

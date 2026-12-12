@@ -18,6 +18,8 @@ export type PracticeFrame = {
   readonly previousPassage?: (() => void) | null;
   readonly readingParagraph?: string;
   readonly readingPosition?: ReadingPosition;
+  /** Jump to the first passage of a one-based chapter. */
+  readonly jumpToChapter?: (chapter: number) => void;
   readonly status?: ReactNode;
 };
 

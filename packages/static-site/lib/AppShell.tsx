@@ -28,6 +28,7 @@ import {
 import { AppearanceWorkspace, useAppearance } from "./AppearanceWorkspace.tsx";
 import * as styles from "./AppShell.module.less";
 import { type BuildInfo } from "./build-info.ts";
+import { KeyboardHelp } from "./KeyboardHelp.tsx";
 import { NavMenu } from "./NavMenu.tsx";
 
 const AppearancePage = lazy(() => import("./AppearancePage.tsx"));
@@ -187,6 +188,7 @@ export function AppShell({
         <PortalContainer />
         <Toaster />
       </div>
+      <KeyboardHelp typingTest={!section && pathname === "/typing-test"} />
     </div>
   );
 }

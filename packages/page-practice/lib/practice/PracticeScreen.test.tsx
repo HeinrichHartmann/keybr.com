@@ -162,6 +162,7 @@ test("capital display accepts lowercase without restarting the passage", async (
 
 test("render", async () => {
   PhoneticModelLoader.loader = FakePhoneticModel.loader;
+  const jumps: number[] = [];
 
   const r = render(
     <FakeIntlProvider>
@@ -171,7 +172,20 @@ test("render", async () => {
           .set(lessonProps.customText.content, "abcdefghij")}
       >
         <FakeResultContext initialResults={faker.nextResultList(100)}>
-          <PracticeScreen />
+          <PracticeFrameContext.Provider
+            value={{
+              readingPosition: {
+                chapter: 1,
+                chapters: 3,
+                unit: "paragraph",
+                number: 1,
+                total: 5,
+              },
+              jumpToChapter: (n) => jumps.push(n),
+            }}
+          >
+            <PracticeScreen />
+          </PracticeFrameContext.Provider>
           <PortalContainer />
         </FakeResultContext>
       </FakeSettingsContext>
@@ -180,6 +194,23 @@ test("render", async () => {
 
   isNotNull(await r.findByTitle("Change lesson settings", { exact: false }));
   includes(r.container.textContent!, "abcdefghij");
+  const passageInput = r.container.querySelector("textarea")!;
+  const previous = r.getByRole("button", {
+    name: "Previous passage",
+  }) as HTMLButtonElement;
+  passageInput.focus();
+  fireEvent.keyDown(passageInput, { key: "ArrowDown", repeat: true });
+  fireEvent.keyDown(passageInput, { key: "ArrowDown", ctrlKey: true });
+  await userEvent.keyboard("{ArrowUp}{ArrowDown}");
+  equal(jumps.join(","), "2");
+  fireEvent.keyDown(passageInput, { key: "ArrowRight", ctrlKey: true });
+  fireEvent.keyDown(passageInput, { key: "ArrowRight", repeat: true });
+  fireEvent.keyDown(previous.parentElement!, { key: "ArrowRight" });
+  equal(previous.disabled, true);
+  await userEvent.keyboard("{ArrowRight}");
+  equal(previous.disabled, false);
+  await userEvent.keyboard("{ArrowLeft}");
+  equal(previous.disabled, true);
   equal(r.queryByRole("slider", { name: "Words per lesson" }), null);
   await userEvent.click(
     r.getByRole("button", { name: /20 words: Words per lesson/ }),

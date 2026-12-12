@@ -1,4 +1,4 @@
-import { matchingProps } from "@keybr/lesson";
+import { matchingProps, type ReadingPosition } from "@keybr/lesson";
 import { useSettings } from "@keybr/settings";
 import { HardMode, type TextInput } from "@keybr/textinput";
 import { TextArea } from "@keybr/textinput-ui";
@@ -10,6 +10,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
+import { PracticeFrameContext } from "./frame.ts";
 import * as studio from "./Studio.module.less";
 
 export function PracticePassage({
@@ -22,6 +23,9 @@ export function PracticePassage({
   preview = false,
   focusRef,
   retry,
+  onPreviousPassage,
+  onNextPassage,
+  bookPosition,
   ...props
 }: ComponentProps<typeof TextArea> & {
   id?: string;
@@ -29,7 +33,12 @@ export function PracticePassage({
   band?: ReactNode;
   finished?: boolean;
   retry?: TextInput["retry"];
+  onPreviousPassage?: (() => void) | null;
+  onNextPassage?: () => void;
+  bookPosition?: ReadingPosition;
 }) {
+  const { readingPosition, jumpToChapter } = useContext(PracticeFrameContext);
+  const position = bookPosition ?? readingPosition;
   const slotRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -130,6 +139,48 @@ export function PracticePassage({
       lang={props.settings.language.id}
       data-focus-band={band ? "" : undefined}
       data-practice-passage={preview || props.demo ? undefined : ""}
+      data-chapter-navigation={
+        jumpToChapter && position && position.chapters > 1 ? "" : undefined
+      }
+      onKeyDownCapture={(event) => {
+        if (
+          !enabled ||
+          preview ||
+          props.demo ||
+          event.defaultPrevented ||
+          event.nativeEvent.isComposing ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          !(event.target instanceof HTMLTextAreaElement)
+        )
+          return;
+        if (
+          jumpToChapter &&
+          position &&
+          position.chapters > 1 &&
+          (event.key === "ArrowUp" || event.key === "ArrowDown")
+        ) {
+          event.preventDefault();
+          event.stopPropagation();
+          const chapter = position.chapter + (event.key === "ArrowUp" ? -1 : 1);
+          if (!event.repeat && chapter >= 1 && chapter <= position.chapters)
+            jumpToChapter(chapter);
+          return;
+        }
+        const move =
+          event.key === "ArrowLeft"
+            ? onPreviousPassage
+            : event.key === "ArrowRight"
+              ? onNextPassage
+              : null;
+        if (move) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (!event.repeat) move();
+        }
+      }}
     >
       <div ref={textRef} className={studio.text}>
         <TextArea
